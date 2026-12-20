@@ -1,0 +1,7 @@
+{$OJS_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 100MB   # tamaño máximo de manuscritos
+	}
+	reverse_proxy app:80
+}

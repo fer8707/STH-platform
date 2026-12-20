@@ -5,6 +5,7 @@ import React from 'react';
 import { Box, Typography, Button, Container, Paper, Card, CardContent, Grid } from '@mui/material';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
+import { JOURNAL_URL, JOURNAL_LOGIN_URL } from '@/lib/journal';
 
 export default function HomePage() {
   const { t } = useLanguage();
@@ -42,11 +43,11 @@ export default function HomePage() {
                 {t.home.discover}
               </Button>
             </Link>
-            <Link href="/journals/search" passHref style={{ textDecoration: 'none' }}>
+            <a href={JOURNAL_URL} style={{ textDecoration: 'none' }}>
               <Button variant="outlined" size="large" sx={{ px: 4, py: 1.2 }}>
                 {t.home.journal}
               </Button>
-            </Link>
+            </a>
           </Box>
         </Container>
       </Box>
@@ -119,11 +120,11 @@ export default function HomePage() {
         <Typography variant="body1" color="text.secondary" paragraph sx={{ mb: 4 }}>
           {t.home.callText}
         </Typography>
-        <Link href="/dashboard/myPapers" passHref style={{ textDecoration: 'none' }}>
+        <a href={JOURNAL_LOGIN_URL} style={{ textDecoration: 'none' }}>
           <Button variant="contained" size="large" color="primary" sx={{ px: 5, py: 1.5 }}>
             {t.home.submit}
           </Button>
-        </Link>
+        </a>
       </Container>
     </Box>
   );

@@ -7,6 +7,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Language, useLanguage } from '@/lib/i18n';
+import { JOURNAL_URL, JOURNAL_LOGIN_URL } from '@/lib/journal';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -18,12 +19,12 @@ export default function Navbar() {
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
-  const navItems = [
+  const navItems: { label: string; path: string; external?: boolean }[] = [
   { label: t.nav.about, path: '/society/about' },
   { label: t.nav.events, path: '/society/events' },
-  { label: t.nav.journals, path: '/journals/search' },
+  { label: t.nav.journals, path: JOURNAL_URL, external: true },
   { label: t.nav.join, path: '/society/join' },
-  { label: t.nav.submit, path: '/dashboard/myPapers' },
+  { label: t.nav.submit, path: JOURNAL_LOGIN_URL, external: true },
 ];
 
   return (
@@ -59,7 +60,7 @@ export default function Navbar() {
             {navItems.map((item) => (
               <Button
                 key={item.label}
-                component={Link}
+                component={item.external ? 'a' : Link}
                 href={item.path}
                 sx={{ 
                   color: isActive(item.path) ? 'primary.main' : 'text.secondary',
@@ -88,8 +89,8 @@ export default function Navbar() {
             </Tooltip>
             <Button 
               variant="outlined" 
-              component={Link} 
-              href="/dashboard/signIn"
+              component="a" 
+              href={JOURNAL_LOGIN_URL}
               sx={{ borderRadius: 2 }}
             >
               {t.nav.signIn}
@@ -110,7 +111,7 @@ export default function Navbar() {
             {navItems.map((item) => (
               <ListItem key={item.path} disablePadding>
                 <ListItemButton
-                  component={Link}
+                  component={item.external ? 'a' : Link}
                   href={item.path}
                   selected={isActive(item.path)}
                   onClick={closeMobileMenu}
@@ -140,8 +141,8 @@ export default function Navbar() {
             <Button
               fullWidth
               variant="outlined"
-              component={Link}
-              href="/dashboard/signIn"
+              component="a"
+              href={JOURNAL_LOGIN_URL}
               onClick={closeMobileMenu}
             >
               {t.nav.signIn}

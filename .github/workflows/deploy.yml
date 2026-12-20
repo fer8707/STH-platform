@@ -1,0 +1,37 @@
+name: Deploy to Cloud Run
+on:
+  workflow_dispatch:   # manual al principio; cambiar a push en main cuando CI sea estable
+
+permissions:
+  contents: read
+  id-token: write      # autenticación sin llaves (Workload Identity Federation)
+
+env:
+  PROJECT_ID: sthac-484120
+  REGION: us-central1
+  SERVICE: sthac-web
+  IMAGE: us-central1-docker.pkg.dev/sthac-484120/cloud-run-source-deploy/sthac-web
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+      - name: Build
+        run: |
+          docker build -t "$IMAGE:${GITHUB_SHA}" \
+            --build-arg NEXT_PUBLIC_JOURNAL_URL=https://revista.sthac.org \
+            .
+          docker push "$IMAGE:${GITHUB_SHA}"
+      - name: Deploy
+        run: |
+          gcloud run deploy "$SERVICE" --image "$IMAGE:${GITHUB_SHA}" \
+            --region "$REGION" --project "$PROJECT_ID" \
+            --min-instances 0 --max-instances 3 --memory 512Mi --cpu 1 \
+            --allow-unauthenticated

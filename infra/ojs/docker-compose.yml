@@ -1,0 +1,52 @@
+# OJS + MariaDB + Caddy (HTTPS automático con Let's Encrypt). Pensado para una VM e2-small.
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:?define DB_ROOT_PASS}
+      MYSQL_DATABASE: pkp
+      MYSQL_USER: pkp
+      MYSQL_PASSWORD: ${DB_PASS:?define DB_PASS}
+    volumes:
+      - db:/var/lib/mysql
+    networks: [inside]
+
+  app:
+    image: pkpofficial/ojs:${PKP_VERSION:-3_5_0-7}
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      PKP_DB_DRIVER: mysqli
+      PKP_DB_HOST: db
+      PKP_DB_NAME: pkp
+      PKP_DB_USER: pkp
+      PKP_DB_PASSWORD: ${DB_PASS}
+      PKP_CLI_INSTALL: "0"
+    volumes:
+      - files:/var/www/files          # manuscritos (privado, fuera del webroot)
+      - public:/var/www/html/public   # logos, portadas
+      - ./volumes/config/pkp.config.inc.php:/var/www/html/config.inc.php
+    networks: [inside]
+    # No se publican puertos: solo Caddy es accesible desde internet.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      OJS_DOMAIN: ${OJS_DOMAIN:?define OJS_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [inside]
+
+volumes:
+  db:
+  files:
+  public:
+  caddy_data:
+
+networks:
+  inside:
